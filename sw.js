@@ -1,4 +1,4 @@
-const CACHE="tomica-v1.9";
+const CACHE="tomica-v2.0";
 const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./data/cars.json"];
 self.addEventListener("install",event=>{event.waitUntil((async()=>{await caches.open(CACHE).then(cache=>cache.addAll(ASSETS));await self.skipWaiting();})());});
 self.addEventListener("activate",event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim();})());});
