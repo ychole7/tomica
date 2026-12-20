@@ -31,7 +31,7 @@ function addFromFields(){
  const id="custom-"+Date.now();cars.push({id,number:num,name,maker:"확인 필요",series:"미분류",releaseDate:null,scale:null,emoji:"🚗",custom:true,owned:1,wish:false});
  save();stats();garage();catalog();$("#manualNumber").value="";$("#manualName").value="";alert("새 차량을 내 차고에 등록했어요.");
 }
-async function readBottomPhoto(){
+async async function readBottomPhoto(){
  const file=$("#bottomPhoto").files[0];if(!file)return;
  const status=$("#scanStatus");status.textContent="사진의 글자를 읽고 있어요. 잠시만 기다려 주세요…";
  try{
