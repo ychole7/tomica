@@ -40,7 +40,16 @@ async function readBottomPhoto(){
    await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";script.onload=resolve;script.onerror=()=>reject(Error("문자 인식 모듈을 불러오지 못했어요. 인터넷 연결이나 콘텐츠 차단 설정을 확인해 주세요."));document.head.appendChild(script);});
   }
   if(!window.Tesseract)throw Error("문자 인식 모듈이 준비되지 않았어요.");
-  if(!ocrWorker)ocrWorker=await Tesseract.createWorker("eng");
+  if(!ocrWorker){
+   status.textContent="문자 인식 엔진을 처음 준비하고 있어요. 잠시만 기다려 주세요…";
+   ocrWorker=await Tesseract.createWorker("eng",1,{logger:m=>{
+    if(m.status==="loading tesseract core")status.textContent="문자 인식 엔진 불러오는 중…";
+    else if(m.status==="initializing tesseract")status.textContent="문자 인식 엔진 초기화 중…";
+    else if(m.status==="loading language traineddata")status.textContent="영문 인식 데이터 다운로드 중…";
+    else if(m.status==="initializing api")status.textContent="문자 인식 준비 완료…";
+    else if(m.status==="recognizing text")status.textContent="사진 속 글자를 분석 중… "+Math.round((m.progress||0)*100)+"%";
+   }});
+  }
   const bitmap=await createImageBitmap(file);
   const scale=Math.min(3,Math.max(2,1800/Math.max(bitmap.width,bitmap.height)));
   const canvas=document.createElement("canvas");canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
@@ -48,8 +57,9 @@ async function readBottomPhoto(){
   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
   for(let i=0;i<pixels.data.length;i+=4){const v=(pixels.data[i]*0.299+pixels.data[i+1]*0.587+pixels.data[i+2]*0.114);const n=Math.max(0,Math.min(255,(v-128)*1.65+145));pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=n;}
   ctx.putImageData(pixels,0,0);
+  status.textContent="사진 보정 완료. 글자를 분석하고 있어요…";
   await ocrWorker.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"});
-  const first=await ocrWorker.recognize(canvas);
+  const first=await ocrWorker.recognize(canvas,{logger:m=>{if(m.status==="recognizing text")status.textContent="사진 속 글자를 분석 중… "+Math.round((m.progress||0)*100)+"%";}});
   const text=(first.data.text||"").trim();
   $("#ocrText").value=text||"(읽힌 글자가 없습니다)";
   const patterns=[/(?:TOMICA\s*)?NO\.?\s*[:#-]?\s*0*(\d{1,4})/i,/\b(\d{3})\b/];
@@ -60,7 +70,7 @@ async function readBottomPhoto(){
   if(scaleMatch)message+=" 스케일 1/"+scaleMatch[1]+"도 읽혔어요.";
   if(no){const found=cars.find(c=>String(c.number).replace(/^0+/,"")===String(no[1]).replace(/^0+/,""));if(found){$("#manualName").value=found.name;message+=" 도감에서 "+found.name+"을 찾았어요.";}else message+=" 도감에 없는 번호일 수 있어요.";}
   status.textContent=message+" 인식 결과를 확인한 뒤 등록해 주세요.";
- }catch(err){status.textContent=(err&&err.message)||"사진을 읽지 못했어요. 번호를 직접 입력해 주세요.";}
+ }catch(err){ocrWorker=null;status.textContent="사진 인식에 실패했어요: "+((err&&err.message)||"문자 인식 모듈 오류")+". 잠시 후 다시 시도하거나 번호를 직접 입력해 주세요."; }
 }
 }
 initTomica();
