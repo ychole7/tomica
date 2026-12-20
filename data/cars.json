@@ -1,0 +1,12 @@
+[
+  {"id":"tomica-001","number":"001","name":"닛산 스카이라인 GT-R (R34)","maker":"닛산","series":"일반","releaseDate":"1999-06","scale":"1/62","emoji":"🚙","dataStatus":"sample"},
+  {"id":"tomica-002","number":"002","name":"모리타 소방차","maker":"모리타","series":"일반","releaseDate":"2000-02","scale":null,"emoji":"🚒","dataStatus":"sample"},
+  {"id":"tomica-003","number":"003","name":"히타치 굴삭기","maker":"히타치","series":"일반","releaseDate":"2001-04","scale":null,"emoji":"🚜","dataStatus":"sample"},
+  {"id":"tomica-004","number":"004","name":"토요타 크라운 경찰차","maker":"토요타","series":"일반","releaseDate":"2002-01","scale":null,"emoji":"🚓","dataStatus":"sample"},
+  {"id":"tomica-005","number":"005","name":"런던버스","maker":"기타","series":"일반","releaseDate":"2003-05","scale":"1/76","emoji":"🚌","dataStatus":"sample"},
+  {"id":"tomica-006","number":"006","name":"덤프트럭","maker":"이스즈","series":"일반","releaseDate":"2004-08","scale":null,"emoji":"🚚","dataStatus":"sample"},
+  {"id":"tomica-101","number":"101","name":"토요타 GR 수프라","maker":"토요타","series":"프리미엄","releaseDate":"2020-07","scale":"1/60","emoji":"🏎️","dataStatus":"sample"},
+  {"id":"tomica-102","number":"102","name":"람보르기니 레부엘토","maker":"람보르기니","series":"프리미엄","releaseDate":"2024-03","scale":null,"emoji":"🚗","dataStatus":"sample"},
+  {"id":"tomica-201","number":"201","name":"도라에몽 버스","maker":"캐릭터","series":"드림","releaseDate":"2021-09","scale":null,"emoji":"🚐","dataStatus":"sample"},
+  {"id":"tomica-301","number":"301","name":"레트로 클래식 카","maker":"기타","series":"한정판","releaseDate":null,"scale":null,"emoji":"🚘","dataStatus":"placeholder"}
+]
