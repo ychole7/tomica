@@ -1,10 +1,10 @@
+const $=s=>document.querySelector(s);let cars=[],ocrWorker=null;
 async function initTomica(){
-const $=s=>document.querySelector(s);let cars=[];
 try{const r=await fetch("./data/cars.json");if(!r.ok)throw Error();cars=(await r.json()).map(c=>({...c,owned:0,wish:false}));}
 catch(e){document.querySelector("main").innerHTML='<p class="notice">도감 데이터를 불러오지 못했어요. data/cars.json을 확인해 주세요.</p>';return;}
 const KEY="tomica-collection-v2";
 try{const saved=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem("tomica-collection-v1")||"{}");cars.forEach(c=>{const v=saved[c.id]||saved[c.number];if(v){c.owned=Number.isInteger(v.owned)&&v.owned>=0?v.owned:0;c.wish=typeof v.wish==="boolean"?v.wish:false;}});}catch(e){}
-let filter="전체",current="home",ocrWorker=null;
+let filter="전체",current="home";
 function save(){const obj=Object.fromEntries(cars.map(c=>[c.id,{owned:c.owned,wish:c.wish}]));try{localStorage.setItem(KEY,JSON.stringify(obj));localStorage.setItem("tomica-custom-cars-v1",JSON.stringify(cars.filter(c=>c.custom)));}catch(e){alert("저장 공간이 부족합니다. 백업 후 다시 시도해 주세요.");}}
 function stats(){const n=cars.filter(c=>c.owned>0).length,p=cars.length?Math.round(n/cars.length*100):0;$("#ownedCount").textContent=n+"대";$("#totalCount").textContent="등록 차량 "+cars.length+"대";$("#progressText").textContent=p+"%";$("#progressBar").style.width=p+"%";$("#catalogCount").textContent=cars.length+"대";$("#garageCount").textContent=n+"대";}
 function card(c){return `<article class="car-card"><div class="car-art" data-open="${c.id}"><span class="number">No.${c.number}</span>${c.emoji}</div><h3>${c.name}</h3><p>${c.maker} · ${c.series}</p><div class="card-actions"><button class="mini" data-own="${c.id}">${c.owned?"✓ 보유 "+c.owned:"＋ 보유 등록"}</button><button class="heart ${c.wish?"on":""}" data-wish="${c.id}">♥</button></div></article>`;}
