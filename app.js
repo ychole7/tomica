@@ -33,19 +33,34 @@ function addFromFields(){
  save();stats();garage();catalog();$("#manualNumber").value="";$("#manualName").value="";alert("새 차량을 내 차고에 등록했어요.");
 }
 async function readBottomPhoto(){
- const file=$("#bottomPhoto").files[0];if(!file)return;
- const status=$("#scanStatus");status.textContent="사진의 글자를 읽고 있어요. 잠시만 기다려 주세요…";
+ const file=$("#bottomPhoto").files[0];if(!file){$("#scanStatus").textContent="먼저 토미카 바닥 사진을 선택해 주세요.";return;}
+ const status=$("#scanStatus");status.textContent="사진을 선명하게 보정하고 글자를 읽는 중이에요…";
  try{
-  if(!window.Tesseract)throw Error("문자 인식 모듈을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.");
-  if(!ocrWorker)ocrWorker=await Tesseract.createWorker("eng+jpn");
-  const result=await ocrWorker.recognize(file);const text=result.data.text||"";
-  $("#ocrText").value=text;
-  const no=text.match(/(?:NO\.?|№|TOMICA\s*NO\.?)[\s:#-]*0*(\d{1,4})/i)||text.match(/\b(\d{3})\b/);
-  const scale=text.match(/1\s*[:/]\s*(\d{2,3})/);
+  if(!window.Tesseract){
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";script.onload=resolve;script.onerror=()=>reject(Error("문자 인식 모듈을 불러오지 못했어요. 인터넷 연결이나 콘텐츠 차단 설정을 확인해 주세요."));document.head.appendChild(script);});
+  }
+  if(!window.Tesseract)throw Error("문자 인식 모듈이 준비되지 않았어요.");
+  if(!ocrWorker)ocrWorker=await Tesseract.createWorker("eng");
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(3,Math.max(2,1800/Math.max(bitmap.width,bitmap.height)));
+  const canvas=document.createElement("canvas");canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+  for(let i=0;i<pixels.data.length;i+=4){const v=(pixels.data[i]*0.299+pixels.data[i+1]*0.587+pixels.data[i+2]*0.114);const n=Math.max(0,Math.min(255,(v-128)*1.65+145));pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=n;}
+  ctx.putImageData(pixels,0,0);
+  await ocrWorker.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"});
+  const first=await ocrWorker.recognize(canvas);
+  const text=(first.data.text||"").trim();
+  $("#ocrText").value=text||"(읽힌 글자가 없습니다)";
+  const patterns=[/(?:TOMICA\s*)?NO\.?\s*[:#-]?\s*0*(\d{1,4})/i,/\b(\d{3})\b/];
+  let no=null;for(const pattern of patterns){no=text.match(pattern);if(no)break;}
+  const scaleMatch=text.match(/1\s*[:/]\s*(\d{2,3})/);
   if(no)$("#manualNumber").value=no[1];
-  status.textContent=(no?"번호 "+no[1]+" 인식 완료.":"번호를 확실히 찾지 못했어요. 인식된 글자를 확인해 주세요.")+(scale?" 스케일 1/"+scale[1]+"도 읽었어요.":"");
-  if(no){const found=cars.find(c=>String(c.number)===no[1].padStart(3,"0")||String(c.number)===no[1]);if(found){$("#manualName").value=found.name;status.textContent+=" 도감에서 "+found.name+"을 찾았어요. 아래 등록 버튼을 눌러 주세요.";}}
- }catch(err){status.textContent=err.message||"사진을 읽지 못했어요.";}
+  let message=no?"번호 "+no[1]+"로 읽었어요.":"번호를 자동으로 찾지 못했어요.";
+  if(scaleMatch)message+=" 스케일 1/"+scaleMatch[1]+"도 읽혔어요.";
+  if(no){const found=cars.find(c=>String(c.number).replace(/^0+/,"")===String(no[1]).replace(/^0+/,""));if(found){$("#manualName").value=found.name;message+=" 도감에서 "+found.name+"을 찾았어요.";}else message+=" 도감에 없는 번호일 수 있어요.";}
+  status.textContent=message+" 인식 결과를 확인한 뒤 등록해 주세요.";
+ }catch(err){status.textContent=(err&&err.message)||"사진을 읽지 못했어요. 번호를 직접 입력해 주세요.";}
 }
 }
 initTomica();
