@@ -20,8 +20,6 @@ document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(
 $("#searchInput").addEventListener("input",catalog);const gs=$("#garageSearch");if(gs)gs.addEventListener("input",()=>{const q=gs.value.trim().toLowerCase();$("#garageSearchResults").innerHTML=q?cars.filter(c=>[c.name,c.number,c.maker].some(v=>(v||"").toLowerCase().includes(q))).slice(0,8).map(c=>`<div class="list-item"><span class="emoji">${c.emoji}</span><div style="flex:1"><b>No.${c.number} ${c.name}</b><small>${c.series}</small></div><button class="mini" data-add-custom="${c.id}">등록 +1</button></div>`).join(""):"";});$("#sortSelect").addEventListener("change",catalog);$("#filterChips").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("selected",x===b));catalog();});
 const exp=$("#exportBackup"),imp=$("#importBackup");if(exp)exp.addEventListener("click",backup);if(imp)imp.addEventListener("change",e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value="";});
 try{const custom=JSON.parse(localStorage.getItem("tomica-custom-cars-v1")||"[]");if(Array.isArray(custom))cars.push(...custom.map(c=>({...c,custom:true,owned:0,wish:false})));const saved=JSON.parse(localStorage.getItem(KEY)||"{}");cars.forEach(c=>{const v=saved[c.id]||saved[c.number];if(v){c.owned=Number.isInteger(v.owned)&&v.owned>=0?v.owned:c.owned;c.wish=typeof v.wish==="boolean"?v.wish:c.wish;}});}catch(e){}\nstats();catalog();garage();series();wishlist();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-}
-
 function addFromFields(){
  const num=$("#manualNumber").value.trim(),name=$("#manualName").value.trim();
  if(!num){alert("차량 하단의 No. 또는 번호를 입력해 주세요.");return;}
@@ -31,7 +29,7 @@ function addFromFields(){
  const id="custom-"+Date.now();cars.push({id,number:num,name,maker:"확인 필요",series:"미분류",releaseDate:null,scale:null,emoji:"🚗",custom:true,owned:1,wish:false});
  save();stats();garage();catalog();$("#manualNumber").value="";$("#manualName").value="";alert("새 차량을 내 차고에 등록했어요.");
 }
-async async function readBottomPhoto(){
+async function readBottomPhoto(){
  const file=$("#bottomPhoto").files[0];if(!file)return;
  const status=$("#scanStatus");status.textContent="사진의 글자를 읽고 있어요. 잠시만 기다려 주세요…";
  try{
@@ -45,5 +43,6 @@ async async function readBottomPhoto(){
   status.textContent=(no?"번호 "+no[1]+" 인식 완료.":"번호를 확실히 찾지 못했어요. 인식된 글자를 확인해 주세요.")+(scale?" 스케일 1/"+scale[1]+"도 읽었어요.":"");
   if(no){const found=cars.find(c=>String(c.number)===no[1].padStart(3,"0")||String(c.number)===no[1]);if(found){$("#manualName").value=found.name;status.textContent+=" 도감에서 "+found.name+"을 찾았어요. 아래 등록 버튼을 눌러 주세요.";}}
  }catch(err){status.textContent=err.message||"사진을 읽지 못했어요.";}
+}
 }
 initTomica();
