@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#d9232e"><meta name="description" content="나만의 토미카 도감과 수집 관리">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+  <title>토미카 도감</title>
+</head>
+<body>
+  <header class="topbar"><div class="brand"><span class="book">▤</span><div><b>토미카 도감</b><small>작은 자동차들의 큰 세상</small></div></div><button class="round" aria-label="설정">⚙</button></header>
+  <main>
+    <section id="home" class="page active">
+      <div class="hero"><div class="hero-copy"><span class="eyebrow">MY TOMICA COLLECTION</span><h1>모으는 즐거움,<br>한눈에 쏙!</h1><p>나만의 작은 자동차 박물관</p></div><div class="hero-car">🚙</div></div>
+      <section class="collection-card"><div><span class="muted">나의 컬렉션</span><strong id="ownedCount">0대</strong><small id="totalCount">등록 차량 0대</small></div><div class="progress-wrap"><b id="progressText">0%</b><div class="progress"><i id="progressBar"></i></div><small>도감 수집률</small></div></section>
+      <h2>어디부터 둘러볼까?</h2>
+      <div class="quick-grid"><button data-go="catalog" class="quick red"><span>📖</span><b>전체 도감</b><small>차량 찾아보기</small></button><button data-go="garage" class="quick yellow"><span>🚘</span><b>내 차고</b><small>보유 차량 보기</small></button><button data-go="series" class="quick blue"><span>🧩</span><b>시리즈</b><small>종류별 모아보기</small></button><button data-go="wishlist" class="quick pink"><span>💗</span><b>위시리스트</b><small>갖고 싶은 차량</small></button></div>
+      <section class="notice"><div><b>🚦 도감 데이터 안내</b><p>현재는 화면과 수집 기능을 확인하기 위한 샘플 차량이 들어 있어요. 검증된 전체 목록으로 차근차근 확장합니다.</p></div></section>
+    </section>
+    <section id="catalog" class="page">
+      <div class="page-heading"><div><span class="eyebrow">ENCYCLOPEDIA</span><h1>전체 도감</h1></div><span class="count-pill" id="catalogCount">0대</span></div>
+      <label class="search">⌕ <input id="searchInput" placeholder="차량명, 번호, 제조사 검색"></label>
+      <div class="chips" id="filterChips"><button class="chip selected" data-filter="전체">전체</button><button class="chip" data-filter="일반">일반</button><button class="chip" data-filter="프리미엄">프리미엄</button><button class="chip" data-filter="드림">드림</button><button class="chip" data-filter="한정판">한정판</button></div>
+      <div class="sort-row"><span id="resultLabel">추천순</span><select id="sortSelect" aria-label="정렬"><option value="number">번호순</option><option value="name">이름순</option><option value="owned">보유 차량 먼저</option></select></div>
+      <div id="carGrid" class="car-grid"></div>
+    </section>
+    <section id="garage" class="page"><div class="page-heading"><div><span class="eyebrow">MY GARAGE</span><h1>나의 차고</h1></div><span class="count-pill" id="garageCount">0대</span></div><div class="garage-scene"><div class="garage-sign">TOMICA GARAGE</div><div id="garageCars" class="garage-cars"></div></div><p class="hint">도감에서 보유 표시한 차량이 이곳에 모여요.</p><div id="garageList" class="simple-list"></div></section>
+    <section id="series" class="page"><div class="page-heading"><div><span class="eyebrow">COLLECTION SERIES</span><h1>시리즈</h1></div></div><div id="seriesList" class="series-list"></div></section>
+    <section id="wishlist" class="page"><div class="page-heading"><div><span class="eyebrow">WISH LIST</span><h1>갖고 싶은 토미카</h1></div></div><div id="wishList" class="simple-list"></div></section>
+    <section id="detail" class="page"><button class="back" data-go="catalog">← 도감으로</button><div id="detailContent"></div></section>
+  </main>
+  <nav class="tabbar"><button class="tab active" data-go="home"><span>⌂</span>홈</button><button class="tab" data-go="catalog"><span>▤</span>도감</button><button class="tab" data-go="garage"><span>🚘</span>차고</button><button class="tab" data-go="series"><span>▥</span>시리즈</button><button class="tab" data-go="wishlist"><span>♡</span>위시</button></nav>
+  <script src="app.js"></script>
+</body></html>
